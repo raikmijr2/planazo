@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra rápido y sin conexión.
 // Los datos de planes y tiempo siempre se piden a la red.
-const CACHE = 'planazo-v1';
+const CACHE = 'planazo-v2';
 const SHELL = [
   './',
   './index.html',
@@ -33,15 +33,18 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
 
   if (url.origin === self.location.origin) {
-    // Sirve lo guardado al instante y lo actualiza por detrás.
+    // Primero la red, para tener siempre la última versión; si no hay conexión
+    // o tarda más de 4 s, lo guardado.
     event.respondWith(
       caches.open(CACHE).then(async cache => {
         const hit = await cache.match(req);
         const net = fetch(req).then(res => {
           if (res.ok) cache.put(req, res.clone());
           return res;
-        }).catch(() => hit);
-        return hit || net;
+        });
+        if (!hit) return net;
+        const slow = new Promise(resolve => setTimeout(() => resolve(hit), 4000));
+        return Promise.race([net.catch(() => hit), slow]);
       })
     );
     return;
