@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planazo</title>
+<meta name="description" content="Planes cerca de ti que no son ir al bar.">
+<meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1318" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Planazo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="brand">Planazo</span>
+    <button id="locBtn" class="loc-chip" type="button" aria-label="Cambiar zona">
+      <i class="ti ti-map-pin" aria-hidden="true"></i><span id="locLabel">Elige zona</span>
+    </button>
+  </header>
+
+  <div id="installHint" class="hint" hidden>
+    <i class="ti ti-device-mobile" aria-hidden="true"></i>
+    <p id="installText" class="hint-text"></p>
+    <button id="installBtn" class="btn btn-small" type="button" hidden>Instalar</button>
+    <button id="installClose" class="icon-btn" type="button" aria-label="Cerrar aviso"><i class="ti ti-x" aria-hidden="true"></i></button>
+  </div>
+
+  <main id="view-plans" class="view">
+    <section id="intro" class="intro" hidden>
+      <p class="eyebrow">Planes que no son el bar</p>
+      <h1 class="intro-title">¿Por dónde andas?</h1>
+      <p class="intro-text">Te busco boleras, miradores, escape rooms, museos, karts y más cosas cerca de ti, con lo que cuestan y cómo llegar.</p>
+      <div class="intro-line" aria-hidden="true">
+        <span style="--mood: var(--m-activo)">Activo</span>
+        <span style="--mood: var(--m-tranqui)">Tranqui</span>
+        <span style="--mood: var(--m-cultura)">Cultura</span>
+        <span style="--mood: var(--m-naturaleza)">Naturaleza</span>
+        <span style="--mood: var(--m-excursion)">Excursión</span>
+      </div>
+      <div class="intro-actions">
+        <button id="introGps" class="btn btn-primary btn-block" type="button"><i class="ti ti-current-location" aria-hidden="true"></i>Usar mi ubicación</button>
+        <button id="introSearch" class="btn btn-block" type="button"><i class="ti ti-search" aria-hidden="true"></i>Escribir una zona</button>
+      </div>
+      <p id="introError" class="form-error" hidden></p>
+    </section>
+
+    <section id="explore" class="explore" hidden>
+      <p id="weather" class="weather" hidden></p>
+
+      <button id="surpriseBtn" class="surprise" type="button">
+        <i class="ti ti-dice-5 surprise-dice" aria-hidden="true"></i>
+        <span class="surprise-text">
+          <span class="surprise-title">Sorpréndeme</span>
+          <span id="surpriseSub" class="surprise-sub">Te elijo un plan al azar</span>
+        </span>
+        <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </button>
+
+      <div id="moodChips" class="chips" role="group" aria-label="Tipo de plan"></div>
+
+      <button id="filterToggle" class="filter-toggle" type="button" aria-expanded="false" aria-controls="filterPanel">
+        <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>
+        <span id="filterSummary"></span>
+        <i class="ti ti-chevron-down chev" aria-hidden="true"></i>
+      </button>
+      <div id="filterPanel" class="filter-panel" hidden>
+        <div class="field"><span class="field-label" id="lbl-radius">Distancia máxima</span><div class="seg" id="segRadius" role="group" aria-labelledby="lbl-radius"></div></div>
+        <div class="field"><span class="field-label" id="lbl-price">Precio</span><div class="seg" id="segPrice" role="group" aria-labelledby="lbl-price"></div></div>
+        <div class="field"><span class="field-label" id="lbl-place">Dónde</span><div class="seg" id="segPlace" role="group" aria-labelledby="lbl-place"></div></div>
+      </div>
+
+      <div id="status" class="status" aria-live="polite"></div>
+      <ol id="list" class="line"></ol>
+      <button id="moreBtn" class="btn btn-block" type="button" hidden>Ver más planes</button>
+    </section>
+  </main>
+
+  <main id="view-saved" class="view" hidden>
+    <h1 class="view-title">Guardados</h1>
+    <ol id="savedList" class="line"></ol>
+    <p id="savedEmpty" class="empty" hidden>Dale al corazón en un plan y lo tendrás aquí para otro día.</p>
+    <h2 class="view-sub">Ya hechos</h2>
+    <ol id="doneList" class="line"></ol>
+    <p id="doneEmpty" class="empty" hidden>Cuando hagas un plan, márcalo como hecho y Sorpréndeme dejará de proponértelo.</p>
+  </main>
+</div>
+
+<nav class="tabs" aria-label="Secciones">
+  <button class="tab" type="button" data-tab="plans" aria-current="page"><i class="ti ti-compass" aria-hidden="true"></i><span>Planes</span></button>
+  <button class="tab" type="button" data-tab="saved"><i class="ti ti-heart" aria-hidden="true"></i><span>Guardados</span></button>
+</nav>
+
+<div id="locSheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="locTitle" tabindex="-1">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <h2 id="locTitle" class="sheet-title">¿Dónde buscamos?</h2>
+    <button id="gpsBtn" class="btn btn-primary btn-block" type="button"><i class="ti ti-current-location" aria-hidden="true"></i>Usar mi ubicación</button>
+    <p id="gpsError" class="form-error" hidden></p>
+    <form id="searchForm" class="search" novalidate>
+      <label for="searchInput" class="field-label">O escribe un barrio, pueblo o ciudad</label>
+      <div class="search-row">
+        <input id="searchInput" type="search" placeholder="Gràcia, Barcelona" autocomplete="off" enterkeyhint="search">
+        <button class="btn" type="submit">Buscar</button>
+      </div>
+      <p id="searchError" class="form-error" hidden></p>
+    </form>
+    <ul id="searchResults" class="results"></ul>
+  </div>
+</div>
+
+<div id="placeSheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="placeName" tabindex="-1">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div id="placeBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
